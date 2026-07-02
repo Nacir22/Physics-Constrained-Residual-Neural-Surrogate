@@ -26,7 +26,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from residual_surrogate.config import load_config
 from residual_surrogate.data.dataset import to_tensor_dataset
-from residual_surrogate.evaluation.reports import build_evaluation_report, save_report
+from residual_surrogate.evaluation.reports import (
+    analytical_baseline_predictions,
+    build_evaluation_report,
+    run_inference,
+    save_report,
+)
+from residual_surrogate.visualization import figures
 from residual_surrogate.training.trainer import load_checkpoint
 from residual_surrogate.utils.logging import get_logger
 from residual_surrogate.utils.paths import find_project_root, resolve_path
@@ -85,6 +91,23 @@ def main() -> None:
         report["n_test_samples"], ind["rmse_mT"], ind["relative_error_pct"],
         frc["relative_error_Fmag_pct"], report["rmse_reduction_vs_analytical_pct"],
     )
+
+    figures_dir = resolve_path(cfg.evaluation.figures_path, root)
+    inference = run_inference(model, test_loader, scalers, device)
+    ana = analytical_baseline_predictions(inference, model)
+    n_flux = 24
+    Y_pred, Y_true = inference["Y_pred_phys"], inference["Y_true_phys"]
+    B_pred, B_true = Y_pred[:, :n_flux], Y_true[:, :n_flux]
+    Fx_pred, Fy_pred = Y_pred[:, n_flux], Y_pred[:, n_flux + 1]
+    Fx_true, Fy_true = Y_true[:, n_flux], Y_true[:, n_flux + 1]
+
+    figures.figure_predicted_vs_fem_flux(B_pred, B_true, figures_dir)
+    figures.figure_predicted_vs_fem_force(Fx_pred, Fy_pred, Fx_true, Fy_true, figures_dir)
+    figures.figure_analytical_vs_surrogate(B_true, B_pred, ana["B_flux_phys"], figures_dir)
+    figures.figure_residual_error_distributions(B_pred, B_true, figures_dir)
+    figures.figure_physical_zone_error_analysis(report["per_stratum"], figures_dir)
+    figures.figure_worst_case_examples(inference["X_phys"], B_pred, B_true, report["worst_case"], figures_dir)
+    logger.info("Saved evaluation figures to %s", figures_dir)
 
 
 if __name__ == "__main__":

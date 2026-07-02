@@ -33,6 +33,7 @@ from residual_surrogate.config import load_config
 from residual_surrogate.data.preprocessing import Scalers
 from residual_surrogate.evaluation.cross_validation import CVConfig, run_cross_validation
 from residual_surrogate.training.losses import LossWeights
+from residual_surrogate.visualization import figures
 from residual_surrogate.utils.logging import get_logger
 from residual_surrogate.utils.paths import ensure_dir, find_project_root, resolve_path
 from residual_surrogate.utils.seed import set_seed
@@ -108,6 +109,10 @@ def main() -> None:
         err_f["mean"], err_f["std"],
     )
     logger.info("Saved cross-validation report to %s", out_path)
+
+    figures_dir = resolve_path(cfg.cross_validation.figures_path, root)
+    figures.figure_cross_validation_summary(summary["fold_results"], figures_dir)
+    logger.info("Saved cross-validation summary figure to %s", figures_dir)
 
 
 if __name__ == "__main__":
