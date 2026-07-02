@@ -90,9 +90,12 @@ def analytical_baseline_predictions(
     B_flux_24[:, model.idx_right] = B_an
 
     Fx_ana, Fy_ana = maxwell_stress_force(
-        B_an_t, B_an_t,
-        model.analytical.cos_theta.cpu(), model.analytical.sin_theta.cpu(),
-        Sp=model.analytical.Sp.item(), mu0=model.analytical.mu0.item(),
+        B_an_t,
+        B_an_t,
+        model.analytical.cos_theta.cpu(),
+        model.analytical.sin_theta.cpu(),
+        Sp=model.analytical.Sp.item(),
+        mu0=model.analytical.mu0.item(),
     )
     return {"B_flux_phys": B_flux_24, "Fx_phys": Fx_ana.numpy(), "Fy_phys": Fy_ana.numpy()}
 

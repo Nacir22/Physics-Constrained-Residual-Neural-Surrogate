@@ -23,7 +23,18 @@ N_POLES: Final[int] = 12
 #: Central angle (degrees) of each of the 12 poles, in the same order used
 #: throughout the notebook and in every flux-density column below.
 POLE_ANGLES_DEG: Final[list[float]] = [
-    75, 105, 135, 165, 195, 225, 255, 285, 315, 345, 15, 45,
+    75,
+    105,
+    135,
+    165,
+    195,
+    225,
+    255,
+    285,
+    315,
+    345,
+    15,
+    45,
 ]
 
 #: Half angular width (degrees) of a pole face, used only for plotting the
@@ -44,17 +55,17 @@ CLARKE_COEFF: Final[float] = math.sqrt(2 / 3)
 # ---------------------------------------------------------------------------
 
 DEFAULT_PHYSICS_PARAMS: Final[dict[str, float]] = {
-    "g0": 0.5e-3,        # m, nominal air gap
-    "Nk": 543.7,         # turns per coil
-    "l_ef": 0.0595,      # m, effective pole length
-    "Sp": 14e-4,         # m^2, pole cross-section
-    "Phi0": 12e-4,       # Wb, nominal permanent-magnet flux
-    "Rp": 1.6013e06,     # H^-1, permanent-magnet reluctance
-    "Rs": 8.7314e05,     # H^-1, secondary air-gap reluctance
-    "Fp": 4.1969e03,     # A, permanent-magnet magnetomotive force
-    "cp": 1.09,          # PM leakage coefficient
-    "ce": 1.025,         # electromagnet leakage coefficient
-    "Bsat": 1.4,         # T, saturation induction
+    "g0": 0.5e-3,  # m, nominal air gap
+    "Nk": 543.7,  # turns per coil
+    "l_ef": 0.0595,  # m, effective pole length
+    "Sp": 14e-4,  # m^2, pole cross-section
+    "Phi0": 12e-4,  # Wb, nominal permanent-magnet flux
+    "Rp": 1.6013e06,  # H^-1, permanent-magnet reluctance
+    "Rs": 8.7314e05,  # H^-1, secondary air-gap reluctance
+    "Fp": 4.1969e03,  # A, permanent-magnet magnetomotive force
+    "cp": 1.09,  # PM leakage coefficient
+    "ce": 1.025,  # electromagnet leakage coefficient
+    "Bsat": 1.4,  # T, saturation induction
 }
 
 # ---------------------------------------------------------------------------

@@ -66,25 +66,17 @@ def stratified_train_val_test_split(
     """
     fractions_sum = train_fraction + val_fraction + test_fraction
     if not np.isclose(fractions_sum, 1.0):
-        raise ValueError(
-            f"train/val/test fractions must sum to 1.0, got {fractions_sum}"
-        )
+        raise ValueError(f"train/val/test fractions must sum to 1.0, got {fractions_sum}")
 
     dummy_X = np.zeros((n_samples, 1))
 
-    splitter_test = StratifiedShuffleSplit(
-        n_splits=1, test_size=test_fraction, random_state=seed
-    )
+    splitter_test = StratifiedShuffleSplit(n_splits=1, test_size=test_fraction, random_state=seed)
     idx_trainval, idx_test = next(splitter_test.split(dummy_X, strata))
 
     val_of_trainval = val_fraction / (train_fraction + val_fraction)
-    splitter_val = StratifiedShuffleSplit(
-        n_splits=1, test_size=val_of_trainval, random_state=seed
-    )
+    splitter_val = StratifiedShuffleSplit(n_splits=1, test_size=val_of_trainval, random_state=seed)
     strata_trainval = strata[idx_trainval]
-    idx_train_rel, idx_val_rel = next(
-        splitter_val.split(dummy_X[idx_trainval], strata_trainval)
-    )
+    idx_train_rel, idx_val_rel = next(splitter_val.split(dummy_X[idx_trainval], strata_trainval))
 
     idx_train = idx_trainval[idx_train_rel]
     idx_val = idx_trainval[idx_val_rel]

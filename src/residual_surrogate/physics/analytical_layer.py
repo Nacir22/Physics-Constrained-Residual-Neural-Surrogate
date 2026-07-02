@@ -139,8 +139,12 @@ class AnalyticalLayer(nn.Module):
         # phase B -> pair 1 & 4, phase C -> pair 2 & 5).
         i_core = torch.stack(
             [
-                i_phases[:, 0], i_phases[:, 1], i_phases[:, 2],
-                i_phases[:, 0], i_phases[:, 1], i_phases[:, 2],
+                i_phases[:, 0],
+                i_phases[:, 1],
+                i_phases[:, 2],
+                i_phases[:, 0],
+                i_phases[:, 1],
+                i_phases[:, 2],
             ],
             dim=1,
         )  # (N, 6)

@@ -63,8 +63,18 @@ class CVConfig:
 
 
 def _train_micro_phase(
-    model, loader_tr, loader_va, params, device, n_epochs, lambda5, freeze_level1,
-    lr, patience, grad_clip_norm, loss_weights,
+    model,
+    loader_tr,
+    loader_va,
+    params,
+    device,
+    n_epochs,
+    lambda5,
+    freeze_level1,
+    lr,
+    patience,
+    grad_clip_norm,
+    loss_weights,
 ) -> tuple[dict, float]:
     """One CV micro-phase. Returns ``(best_state_dict, best_val_data_B)``."""
     for p in model.analytical.parameters():
@@ -124,8 +134,19 @@ def _train_micro_phase(
 
 
 def train_one_fold(
-    X_tr, Y_tr, X_va, Y_va, params, x_mean, x_scale, y_mean, y_scale, device,
-    cv_config: CVConfig, architecture: dict, loss_weights: LossWeights,
+    X_tr,
+    Y_tr,
+    X_va,
+    Y_va,
+    params,
+    x_mean,
+    x_scale,
+    y_mean,
+    y_scale,
+    device,
+    cv_config: CVConfig,
+    architecture: dict,
+    loss_weights: LossWeights,
 ) -> PhysicsConstrainedResidualSurrogate:
     """Train one CV fold with the 3-micro-phase schedule (A -> B -> C)."""
     model = PhysicsConstrainedResidualSurrogate(
@@ -142,21 +163,33 @@ def train_one_fold(
     loader_va = DataLoader(ds_va, batch_size=256, shuffle=False)
 
     common = dict(
-        model=model, loader_tr=loader_tr, loader_va=loader_va, params=params, device=device,
-        patience=cv_config.patience, grad_clip_norm=cv_config.grad_clip_norm, loss_weights=loss_weights,
+        model=model,
+        loader_tr=loader_tr,
+        loader_va=loader_va,
+        params=params,
+        device=device,
+        patience=cv_config.patience,
+        grad_clip_norm=cv_config.grad_clip_norm,
+        loss_weights=loss_weights,
     )
 
     # Micro-phase A: induction only, levels 1+2 free.
     state_a, val_a = _train_micro_phase(
-        n_epochs=cv_config.phase_a_epochs, lambda5=0.0, freeze_level1=False,
-        lr=cv_config.learning_rate_ab, **common,
+        n_epochs=cv_config.phase_a_epochs,
+        lambda5=0.0,
+        freeze_level1=False,
+        lr=cv_config.learning_rate_ab,
+        **common,
     )
 
     # Micro-phase B: induction only, level 1 frozen; continues from A's best.
     model.load_state_dict(state_a)
     state_b, val_b = _train_micro_phase(
-        n_epochs=cv_config.phase_b_epochs, lambda5=0.0, freeze_level1=True,
-        lr=cv_config.learning_rate_ab, **common,
+        n_epochs=cv_config.phase_b_epochs,
+        lambda5=0.0,
+        freeze_level1=True,
+        lr=cv_config.learning_rate_ab,
+        **common,
     )
 
     best_ab_state, best_ab_val = (state_b, val_b) if val_b <= val_a else (state_a, val_a)
@@ -164,8 +197,11 @@ def train_one_fold(
     # Micro-phase C: joint force fine-tune; continues from the best of A/B.
     model.load_state_dict(best_ab_state)
     state_c, val_c = _train_micro_phase(
-        n_epochs=cv_config.phase_c_epochs, lambda5=cv_config.lambda5_force_c, freeze_level1=False,
-        lr=cv_config.learning_rate_c, **common,
+        n_epochs=cv_config.phase_c_epochs,
+        lambda5=cv_config.lambda5_force_c,
+        freeze_level1=False,
+        lr=cv_config.learning_rate_c,
+        **common,
     )
 
     final_state = state_c if val_c < best_ab_val else best_ab_state
@@ -175,8 +211,14 @@ def train_one_fold(
 
 
 def evaluate_fold(
-    model: PhysicsConstrainedResidualSurrogate, X_va, Y_va, scalers: Scalers, device,
-    bsat: float = 1.4, lower: float = 0.95, upper: float = 1.05,
+    model: PhysicsConstrainedResidualSurrogate,
+    X_va,
+    Y_va,
+    scalers: Scalers,
+    device,
+    bsat: float = 1.4,
+    lower: float = 0.95,
+    upper: float = 1.05,
 ) -> dict[str, Any]:
     """Evaluate a trained fold model on its held-out validation split."""
     ds = TensorDataset(
@@ -194,8 +236,10 @@ def evaluate_fold(
             y_t_phys = scalers.inverse_transform_y(y_v.numpy())
             B_pred_l.append(y_p_phys[:, : constants.N_FLUX_OUTPUTS])
             B_true_l.append(y_t_phys[:, : constants.N_FLUX_OUTPUTS])
-            Fx_p_l.append(y_p_phys[:, 24]); Fy_p_l.append(y_p_phys[:, 25])
-            Fx_t_l.append(y_t_phys[:, 24]); Fy_t_l.append(y_t_phys[:, 25])
+            Fx_p_l.append(y_p_phys[:, 24])
+            Fy_p_l.append(y_p_phys[:, 25])
+            Fx_t_l.append(y_t_phys[:, 24])
+            Fy_t_l.append(y_t_phys[:, 25])
 
     B_pred, B_true = np.vstack(B_pred_l), np.vstack(B_true_l)
     Fx_p, Fy_p = np.concatenate(Fx_p_l), np.concatenate(Fy_p_l)
@@ -236,7 +280,13 @@ def _mean_std_ci95(values: list[float]) -> dict[str, float]:
     mean = float(arr.mean())
     std = float(arr.std(ddof=1)) if len(arr) > 1 else 0.0
     ci = 1.96 * std / np.sqrt(len(arr)) if len(arr) > 0 else 0.0
-    return {"mean": mean, "std": std, "ci95_lower": mean - ci, "ci95_upper": mean + ci, "n_folds": int(len(arr))}
+    return {
+        "mean": mean,
+        "std": std,
+        "ci95_lower": mean - ci,
+        "ci95_upper": mean + ci,
+        "n_folds": int(len(arr)),
+    }
 
 
 def summarize_cv_results(fold_results: list[dict]) -> dict[str, Any]:
@@ -254,8 +304,15 @@ def summarize_cv_results(fold_results: list[dict]) -> dict[str, Any]:
 
 
 def run_cross_validation(
-    X_norm: np.ndarray, Y_norm: np.ndarray, strata: np.ndarray, params: dict, scalers: Scalers,
-    architecture: dict, loss_weights: LossWeights, cv_config: CVConfig, device,
+    X_norm: np.ndarray,
+    Y_norm: np.ndarray,
+    strata: np.ndarray,
+    params: dict,
+    scalers: Scalers,
+    architecture: dict,
+    loss_weights: LossWeights,
+    cv_config: CVConfig,
+    device,
 ) -> dict[str, Any]:
     """Run the full repeated stratified K-fold cross-validation study."""
     fold_results = []
@@ -266,17 +323,32 @@ def run_cross_validation(
     ):
         t_fold = time.time()
         model = train_one_fold(
-            X_norm[idx_tr], Y_norm[idx_tr], X_norm[idx_va], Y_norm[idx_va],
-            params, scalers.x_mean, scalers.x_scale, scalers.y_mean, scalers.y_scale,
-            device, cv_config, architecture, loss_weights,
+            X_norm[idx_tr],
+            Y_norm[idx_tr],
+            X_norm[idx_va],
+            Y_norm[idx_va],
+            params,
+            scalers.x_mean,
+            scalers.x_scale,
+            scalers.y_mean,
+            scalers.y_scale,
+            device,
+            cv_config,
+            architecture,
+            loss_weights,
         )
         metrics = evaluate_fold(model, X_norm[idx_va], Y_norm[idx_va], scalers, device)
         metrics.update({"repeat": rep + 1, "fold": fold + 1, "n_val": int(len(idx_va))})
         fold_results.append(metrics)
         logger.info(
             "Repeat %d/%d fold %d/%d: RMSE_B=%.3f mT, err|F|=%.2f%% (%.0fs)",
-            rep + 1, cv_config.n_repeats, fold + 1, cv_config.n_splits,
-            metrics["rmse_B_mT"], metrics["relative_error_F_pct"], time.time() - t_fold,
+            rep + 1,
+            cv_config.n_repeats,
+            fold + 1,
+            cv_config.n_splits,
+            metrics["rmse_B_mT"],
+            metrics["relative_error_F_pct"],
+            time.time() - t_fold,
         )
 
     summary = summarize_cv_results(fold_results)

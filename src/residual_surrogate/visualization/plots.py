@@ -67,7 +67,9 @@ def plot_residual_histogram(
 
     ax.hist(residuals, bins=50, color="steelblue", alpha=0.75, edgecolor="white", density=True)
     ax.axvline(0, color="red", lw=2, linestyle="--", label="Zero")
-    ax.axvline(np.mean(residuals), color="green", lw=2, label=f"mean={np.mean(residuals):.3f} {unit}")
+    ax.axvline(
+        np.mean(residuals), color="green", lw=2, label=f"mean={np.mean(residuals):.3f} {unit}"
+    )
     ax.set_xlabel(f"Residual ({unit})")
     ax.set_ylabel("Density")
     ax.set_title(title)
@@ -91,14 +93,16 @@ def plot_per_output_bar(
     fig = ax.figure if ax is not None else plt.figure(figsize=(10, 4))
     ax = ax or fig.gca()
 
-    colors = ["#2196F3" if str(l).endswith("g") else "#FF5722" for l in labels]
+    colors = ["#2196F3" if str(label).endswith("g") else "#FF5722" for label in labels]
     ax.bar(range(len(values)), values, color=colors, alpha=0.85)
     ax.set_xticks(range(len(labels)))
     ax.set_xticklabels(labels, rotation=45, ha="right", fontsize=8)
     ax.set_ylabel(ylabel)
     ax.set_title(title)
     if global_value is not None:
-        ax.axhline(global_value, color="green", lw=2, linestyle="--", label=f"global = {global_value:.3f}")
+        ax.axhline(
+            global_value, color="green", lw=2, linestyle="--", label=f"global = {global_value:.3f}"
+        )
         ax.legend(fontsize=8)
     ax.grid(True, alpha=0.3, axis="y")
 
@@ -142,8 +146,12 @@ def plot_convergence(history: dict, save_path: str | Path | None = None) -> plt.
 
     ax = axes[1, 0]
     for key, color in [
-        ("data_B", "#2196F3"), ("grad_zero", "#FF5722"), ("antisym", "#4CAF50"),
-        ("sat", "#FF9800"), ("flux", "#9C27B0"), ("force", "#F44336"),
+        ("data_B", "#2196F3"),
+        ("grad_zero", "#FF5722"),
+        ("antisym", "#4CAF50"),
+        ("sat", "#FF9800"),
+        ("flux", "#9C27B0"),
+        ("force", "#F44336"),
     ]:
         values = history.get(key, [])
         if values and any(v > 0 for v in values):
@@ -200,11 +208,23 @@ def plot_b_theta(
     for values, color, marker, linestyle, label in series:
         first = True
         for p in range(n_poles):
-            theta_plot = np.array([theta_left_deg[p], theta_left_deg[p], theta_right_deg[p], theta_right_deg[p]]) % 360
+            theta_plot = (
+                np.array(
+                    [theta_left_deg[p], theta_left_deg[p], theta_right_deg[p], theta_right_deg[p]]
+                )
+                % 360
+            )
             b_plot = np.array([0.0, values[2 * p], values[2 * p + 1], 0.0])
             ax.plot(
-                theta_plot, b_plot, color=color, marker=marker, linestyle=linestyle,
-                linewidth=2, markersize=4, alpha=0.9, label=label if first else None,
+                theta_plot,
+                b_plot,
+                color=color,
+                marker=marker,
+                linestyle=linestyle,
+                linewidth=2,
+                markersize=4,
+                alpha=0.9,
+                label=label if first else None,
             )
             first = False
 
@@ -249,8 +269,16 @@ def plot_polar_b_theta(
         for p in range(n_poles):
             theta_pair_rad = np.deg2rad([theta_left_deg[p], theta_right_deg[p]])
             b_pair = np.abs([values[2 * p], values[2 * p + 1]])
-            ax.plot(theta_pair_rad, b_pair, color=color, marker=marker, linestyle=linestyle,
-                     linewidth=1, markersize=2, alpha=0.85)
+            ax.plot(
+                theta_pair_rad,
+                b_pair,
+                color=color,
+                marker=marker,
+                linestyle=linestyle,
+                linewidth=1,
+                markersize=2,
+                alpha=0.85,
+            )
         ax.plot([], [], color=color, marker=marker, linestyle=linestyle, label=label)
 
     ax.set_theta_zero_location("E")
@@ -283,8 +311,16 @@ def plot_error_map(
     fig = ax.figure if ax is not None else plt.figure(figsize=(6, 5))
     ax = ax or fig.gca()
 
-    sc = ax.scatter(x, y, c=error_values, cmap="hot_r", s=15, alpha=0.8,
-                     vmin=0, vmax=np.percentile(error_values, 99))
+    sc = ax.scatter(
+        x,
+        y,
+        c=error_values,
+        cmap="hot_r",
+        s=15,
+        alpha=0.8,
+        vmin=0,
+        vmax=np.percentile(error_values, 99),
+    )
     fig.colorbar(sc, ax=ax, label=cbar_label)
     if highlight_idx is not None and len(highlight_idx) > 0:
         ax.scatter(x[highlight_idx], y[highlight_idx], s=80, marker="*", color="blue", zorder=5)
@@ -303,7 +339,6 @@ def plot_cv_summary(fold_results: list[dict], save_path: str | Path | None = Non
     Reproduces the CV summary figure of notebook cell 53.
     """
     rmse_b = np.array([r["rmse_B_mT"] for r in fold_results])
-    err_f = np.array([r["relative_error_F_pct"] for r in fold_results])
     repeats = sorted({r["repeat"] for r in fold_results})
 
     fig, axes = plt.subplots(1, 3, figsize=(16, 4.5))
@@ -332,7 +367,11 @@ def plot_cv_summary(fold_results: list[dict], save_path: str | Path | None = Non
     ax = axes[2]
     strata_names = list(fold_results[0]["per_stratum_rmse_B_mT"].keys())
     data = [
-        [r["per_stratum_rmse_B_mT"][s] for r in fold_results if r["per_stratum_rmse_B_mT"][s] is not None]
+        [
+            r["per_stratum_rmse_B_mT"][s]
+            for r in fold_results
+            if r["per_stratum_rmse_B_mT"][s] is not None
+        ]
         for s in strata_names
     ]
     ax.boxplot(data, labels=strata_names, patch_artist=True, boxprops=dict(facecolor="lightblue"))

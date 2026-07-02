@@ -113,8 +113,8 @@ def physics_constrained_loss(
 
     # -- Direct force supervision: MSE on normalized Fx, Fy. ---------------
     l_data_force = F.mse_loss(
-        out.y_pred_norm[:, constants.N_FLUX_OUTPUTS:],
-        y_batch[:, constants.N_FLUX_OUTPUTS:],
+        out.y_pred_norm[:, constants.N_FLUX_OUTPUTS :],
+        y_batch[:, constants.N_FLUX_OUTPUTS :],
     )
 
     # -- Zero-gradient boundary condition -----------------------------------

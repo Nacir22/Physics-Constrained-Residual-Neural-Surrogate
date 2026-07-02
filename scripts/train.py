@@ -65,9 +65,7 @@ def main() -> None:
 
     processed_path = resolve_path(cfg.data.processed_path, root) / "dataset.npz"
     if not processed_path.exists():
-        raise FileNotFoundError(
-            f"{processed_path} not found. Run scripts/prepare_data.py first."
-        )
+        raise FileNotFoundError(f"{processed_path} not found. Run scripts/prepare_data.py first.")
     data = np.load(processed_path, allow_pickle=True)
 
     scalers = Scalers.from_dict(
@@ -88,12 +86,17 @@ def main() -> None:
     }
     model = PhysicsConstrainedResidualSurrogate(
         cfg.physics.to_dict(),
-        scalers.x_mean, scalers.x_scale, scalers.y_mean, scalers.y_scale,
+        scalers.x_mean,
+        scalers.x_scale,
+        scalers.y_mean,
+        scalers.y_scale,
         **architecture,
     )
 
     train_loader, val_loader, _test_loader = build_dataloaders(
-        data["X_norm"], data["Y_norm"], split,
+        data["X_norm"],
+        data["Y_norm"],
+        split,
         batch_size=cfg.training.batch_size,
         eval_batch_size=256,
     )
@@ -106,8 +109,13 @@ def main() -> None:
 
     checkpoint_path = resolve_path(cfg.checkpoint.output_path, root)
     save_checkpoint(
-        checkpoint_path, trainer.model, scalers, cfg.physics.to_dict(), output_cols,
-        history=result["history"], architecture=architecture,
+        checkpoint_path,
+        trainer.model,
+        scalers,
+        cfg.physics.to_dict(),
+        output_cols,
+        history=result["history"],
+        architecture=architecture,
     )
 
     metrics_path = resolve_path(cfg.checkpoint.metrics_path, root)
@@ -115,7 +123,8 @@ def main() -> None:
     with open(metrics_path, "w", encoding="utf-8") as fh:
         json.dump(
             {"history": result["history"], "best_monitor_val": result["best_monitor_val"]},
-            fh, indent=2,
+            fh,
+            indent=2,
         )
     logger.info("Saved training history to %s", metrics_path)
 

@@ -148,8 +148,12 @@ class PhysicsConstrainedResidualSurrogate(nn.Module):
 
         # ---- Level 3: force correction -----------------------------------
         fx_base, fy_base = maxwell_stress_force(
-            b_left, b_right, self.analytical.cos_theta, self.analytical.sin_theta,
-            Sp=self.analytical.Sp, mu0=self.analytical.mu0,
+            b_left,
+            b_right,
+            self.analytical.cos_theta,
+            self.analytical.sin_theta,
+            Sp=self.analytical.Sp,
+            mu0=self.analytical.mu0,
         )
 
         d_force_norm = self.force_net(X_norm, b_moy.detach())  # (N, 2), normalized

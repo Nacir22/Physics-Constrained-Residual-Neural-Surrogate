@@ -43,8 +43,14 @@ def test_loss_is_differentiable():
     model = _make_model()
     x, y, x_coll = _batch()
     total, _ = physics_constrained_loss(
-        model, x, y, x_coll, constants.DEFAULT_PHYSICS_PARAMS,
-        LossWeights(lambda5_force=0.5, lambda2_antisym=0.02, lambda3_saturation=0.01, lambda4_flux=0.01),
+        model,
+        x,
+        y,
+        x_coll,
+        constants.DEFAULT_PHYSICS_PARAMS,
+        LossWeights(
+            lambda5_force=0.5, lambda2_antisym=0.02, lambda3_saturation=0.01, lambda4_flux=0.01
+        ),
     )
     total.backward()
     grads = [p.grad for p in model.parameters() if p.requires_grad]

@@ -60,15 +60,15 @@ def main() -> None:
 
     processed_path = resolve_path(cfg.data.processed_path, root) / "dataset.npz"
     if not processed_path.exists():
-        raise FileNotFoundError(
-            f"{processed_path} not found. Run scripts/prepare_data.py first."
-        )
+        raise FileNotFoundError(f"{processed_path} not found. Run scripts/prepare_data.py first.")
     data = np.load(processed_path, allow_pickle=True)
 
     scalers = Scalers.from_dict(
         {
-            "scaler_x_mean": data["scaler_x_mean"], "scaler_x_scale": data["scaler_x_scale"],
-            "scaler_y_mean": data["scaler_y_mean"], "scaler_y_scale": data["scaler_y_scale"],
+            "scaler_x_mean": data["scaler_x_mean"],
+            "scaler_x_scale": data["scaler_x_scale"],
+            "scaler_y_mean": data["scaler_y_mean"],
+            "scaler_y_scale": data["scaler_y_scale"],
         }
     )
 
@@ -80,7 +80,8 @@ def main() -> None:
     strata_cv = data["strata"][idx_trainval]
     logger.info(
         "Cross-validation pool: %d samples (test set of %d excluded)",
-        len(idx_trainval), len(data["idx_test"]),
+        len(idx_trainval),
+        len(data["idx_test"]),
     )
 
     architecture = {
@@ -92,7 +93,15 @@ def main() -> None:
     loss_weights = LossWeights(lambda1_grad_zero=0.05)
 
     summary = run_cross_validation(
-        X_cv, Y_cv, strata_cv, cfg.physics.to_dict(), scalers, architecture, loss_weights, cv_config, device
+        X_cv,
+        Y_cv,
+        strata_cv,
+        cfg.physics.to_dict(),
+        scalers,
+        architecture,
+        loss_weights,
+        cv_config,
+        device,
     )
 
     out_path = resolve_path(cfg.cross_validation.metrics_output_path, root)
@@ -105,8 +114,13 @@ def main() -> None:
     logger.info(
         "RMSECV = %.2f +/- %.2f mT (95%% CI [%.2f, %.2f]) over %d folds | "
         "rel.err.|F| = %.2f +/- %.2f%%",
-        rmse["mean"], rmse["std"], rmse["ci95_lower"], rmse["ci95_upper"], rmse["n_folds"],
-        err_f["mean"], err_f["std"],
+        rmse["mean"],
+        rmse["std"],
+        rmse["ci95_lower"],
+        rmse["ci95_upper"],
+        rmse["n_folds"],
+        err_f["mean"],
+        err_f["std"],
     )
     logger.info("Saved cross-validation report to %s", out_path)
 

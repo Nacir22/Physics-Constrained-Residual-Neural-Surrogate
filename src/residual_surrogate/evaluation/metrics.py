@@ -131,9 +131,18 @@ def force_metrics(
     rmse_f, mae_f, r2_f, err_f = _one(F_pred, F_true)
 
     return ForceMetrics(
-        rmse_Fx_N=rmse_x, mae_Fx_N=mae_x, r2_Fx=r2_x, relative_error_Fx_pct=err_x,
-        rmse_Fy_N=rmse_y, mae_Fy_N=mae_y, r2_Fy=r2_y, relative_error_Fy_pct=err_y,
-        rmse_Fmag_N=rmse_f, mae_Fmag_N=mae_f, r2_Fmag=r2_f, relative_error_Fmag_pct=err_f,
+        rmse_Fx_N=rmse_x,
+        mae_Fx_N=mae_x,
+        r2_Fx=r2_x,
+        relative_error_Fx_pct=err_x,
+        rmse_Fy_N=rmse_y,
+        mae_Fy_N=mae_y,
+        r2_Fy=r2_y,
+        relative_error_Fy_pct=err_y,
+        rmse_Fmag_N=rmse_f,
+        mae_Fmag_N=mae_f,
+        r2_Fmag=r2_f,
+        relative_error_Fmag_pct=err_f,
     )
 
 
@@ -145,9 +154,12 @@ def rmse_reduction_pct(analytical_rmse: float, surrogate_rmse: float) -> float:
 
 
 def evaluate_by_stratum(
-    B_pred: np.ndarray, B_true: np.ndarray,
-    Fx_pred: np.ndarray, Fy_pred: np.ndarray,
-    Fx_true: np.ndarray, Fy_true: np.ndarray,
+    B_pred: np.ndarray,
+    B_true: np.ndarray,
+    Fx_pred: np.ndarray,
+    Fy_pred: np.ndarray,
+    Fx_true: np.ndarray,
+    Fy_true: np.ndarray,
     strata: np.ndarray,
     min_samples: int = 5,
 ) -> dict[str, dict]:
@@ -171,9 +183,12 @@ def evaluate_by_stratum(
 
 
 def worst_case_analysis(
-    B_pred: np.ndarray, B_true: np.ndarray,
-    Fx_pred: np.ndarray, Fy_pred: np.ndarray,
-    Fx_true: np.ndarray, Fy_true: np.ndarray,
+    B_pred: np.ndarray,
+    B_true: np.ndarray,
+    Fx_pred: np.ndarray,
+    Fy_pred: np.ndarray,
+    Fx_true: np.ndarray,
+    Fy_true: np.ndarray,
     top_k: int = 20,
     percentiles: tuple = (50, 75, 90, 95, 99, 99.9),
 ) -> dict:

@@ -63,17 +63,20 @@ def main() -> None:
 
     processed_path = resolve_path(cfg.data.processed_path, root) / "dataset.npz"
     if not processed_path.exists():
-        raise FileNotFoundError(
-            f"{processed_path} not found. Run scripts/prepare_data.py first."
-        )
+        raise FileNotFoundError(f"{processed_path} not found. Run scripts/prepare_data.py first.")
     data = np.load(processed_path, allow_pickle=True)
 
-    test_dataset = to_tensor_dataset(data["X_norm"][data["idx_test"]], data["Y_norm"][data["idx_test"]])
+    test_dataset = to_tensor_dataset(
+        data["X_norm"][data["idx_test"]], data["Y_norm"][data["idx_test"]]
+    )
     test_loader = torch.utils.data.DataLoader(test_dataset, batch_size=256, shuffle=False)
     logger.info("Evaluating on %d independent test samples", len(test_dataset))
 
     report = build_evaluation_report(
-        model, test_loader, scalers, device,
+        model,
+        test_loader,
+        scalers,
+        device,
         bsat=cfg.strata.bsat,
         top_k=cfg.evaluation.worst_case_top_k,
         percentiles=tuple(cfg.evaluation.worst_case_percentiles),
@@ -88,8 +91,11 @@ def main() -> None:
     logger.info(
         "Test set (N=%d): RMSE_B=%.3f mT | rel.err.B=%.3f%% | rel.err.|F|=%.3f%% | "
         "RMSE reduction vs analytical=%.1f%%",
-        report["n_test_samples"], ind["rmse_mT"], ind["relative_error_pct"],
-        frc["relative_error_Fmag_pct"], report["rmse_reduction_vs_analytical_pct"],
+        report["n_test_samples"],
+        ind["rmse_mT"],
+        ind["relative_error_pct"],
+        frc["relative_error_Fmag_pct"],
+        report["rmse_reduction_vs_analytical_pct"],
     )
 
     figures_dir = resolve_path(cfg.evaluation.figures_path, root)
@@ -106,7 +112,9 @@ def main() -> None:
     figures.figure_analytical_vs_surrogate(B_true, B_pred, ana["B_flux_phys"], figures_dir)
     figures.figure_residual_error_distributions(B_pred, B_true, figures_dir)
     figures.figure_physical_zone_error_analysis(report["per_stratum"], figures_dir)
-    figures.figure_worst_case_examples(inference["X_phys"], B_pred, B_true, report["worst_case"], figures_dir)
+    figures.figure_worst_case_examples(
+        inference["X_phys"], B_pred, B_true, report["worst_case"], figures_dir
+    )
     logger.info("Saved evaluation figures to %s", figures_dir)
 
 

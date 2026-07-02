@@ -38,8 +38,7 @@ class Config(Mapping[str, Any]):
             value = self._data[name]
         except KeyError as exc:
             raise AttributeError(
-                f"Config has no field '{name}'. Available fields: "
-                f"{sorted(self._data.keys())}"
+                f"Config has no field '{name}'. Available fields: " f"{sorted(self._data.keys())}"
             ) from exc
         return _wrap(value)
 

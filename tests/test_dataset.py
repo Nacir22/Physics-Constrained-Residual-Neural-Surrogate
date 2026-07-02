@@ -62,9 +62,7 @@ def test_scalers_roundtrip(synthetic_raw_df):
 def test_stratified_split_covers_all_rows_without_overlap(synthetic_raw_df):
     X, Y, _ = split_inputs_targets(synthetic_raw_df)
     strata, _ = compute_strata(Y[:, :24], bsat=constants.DEFAULT_PHYSICS_PARAMS["Bsat"])
-    split = stratified_train_val_test_split(
-        n_samples=len(X), strata=strata, seed=0
-    )
+    split = stratified_train_val_test_split(n_samples=len(X), strata=strata, seed=0)
     all_idx = np.concatenate([split.train, split.val, split.test])
     assert len(all_idx) == len(X)
     assert len(set(all_idx.tolist())) == len(X)  # no overlap

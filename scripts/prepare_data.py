@@ -99,7 +99,9 @@ def main() -> None:
     )
     logger.info(
         "Split -> train: %d, val: %d, test: %d",
-        len(split.train), len(split.val), len(split.test),
+        len(split.train),
+        len(split.val),
+        len(split.test),
     )
 
     out_path = processed_dir / "dataset.npz"

@@ -32,13 +32,21 @@ logger = get_logger(__name__)
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--checkpoint", type=str, required=True, help="Path to a trained model checkpoint (.pt).")
+    parser.add_argument(
+        "--checkpoint", type=str, required=True, help="Path to a trained model checkpoint (.pt)."
+    )
     parser.add_argument("--Ix", type=float, required=True, help="x-axis current component (A).")
     parser.add_argument("--Iy", type=float, required=True, help="y-axis current component (A).")
-    parser.add_argument("--xc", type=float, required=True, help="Rotor eccentricity, x component (m).")
-    parser.add_argument("--yc", type=float, required=True, help="Rotor eccentricity, y component (m).")
     parser.add_argument(
-        "--n-repeats", type=int, default=100,
+        "--xc", type=float, required=True, help="Rotor eccentricity, x component (m)."
+    )
+    parser.add_argument(
+        "--yc", type=float, required=True, help="Rotor eccentricity, y component (m)."
+    )
+    parser.add_argument(
+        "--n-repeats",
+        type=int,
+        default=100,
         help="Number of repeated forward passes used to estimate a stable inference time.",
     )
     return parser.parse_args()
@@ -76,7 +84,9 @@ def main() -> None:
     print("\nSuspension force (N):")
     print(f"  Fx = {y_pred_phys[24]:8.3f} N")
     print(f"  Fy = {y_pred_phys[25]:8.3f} N")
-    print(f"\nInference time: {elapsed_ms:.4f} ms (device={device}, mean over {args.n_repeats} calls)")
+    print(
+        f"\nInference time: {elapsed_ms:.4f} ms (device={device}, mean over {args.n_repeats} calls)"
+    )
 
 
 if __name__ == "__main__":

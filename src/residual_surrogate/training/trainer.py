@@ -11,7 +11,6 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
@@ -28,7 +27,17 @@ from residual_surrogate.utils.logging import get_logger
 
 logger = get_logger(__name__)
 
-_METRIC_KEYS = ["total", "data_B", "data_F", "grad_zero", "antisym", "sat", "flux", "force", "F_mae_pct"]
+_METRIC_KEYS = [
+    "total",
+    "data_B",
+    "data_F",
+    "grad_zero",
+    "antisym",
+    "sat",
+    "flux",
+    "force",
+    "F_mae_pct",
+]
 
 
 @dataclass
@@ -94,7 +103,10 @@ class Trainer:
         self.device = device
         self.config = config
         self.history: dict[str, list] = {
-            "phase": [], "train_total": [], "val_total": [], "lr": [],
+            "phase": [],
+            "train_total": [],
+            "val_total": [],
+            "lr": [],
             **{k: [] for k in _METRIC_KEYS if k != "total"},
         }
 
@@ -161,14 +173,20 @@ class Trainer:
         t0 = time.time()
         logger.info(
             "Phase '%s' start: %d epochs, lr=%.2e, lambda5_force=%.3f, monitor=%s",
-            phase.name, phase.epochs, phase.learning_rate, phase.lambda5_force, phase.monitor,
+            phase.name,
+            phase.epochs,
+            phase.learning_rate,
+            phase.lambda5_force,
+            phase.monitor,
         )
 
         for epoch in range(phase.epochs):
             train_metrics = self._run_epoch(train_loader, weights, optimizer=optimizer)
             val_metrics = self._run_epoch(val_loader, weights, optimizer=None)
 
-            monitor_val = val_metrics["data_B"] if phase.monitor == "data_B" else val_metrics["total"]
+            monitor_val = (
+                val_metrics["data_B"] if phase.monitor == "data_B" else val_metrics["total"]
+            )
             scheduler.step(monitor_val)
             current_lr = optimizer.param_groups[0]["lr"]
 
@@ -190,10 +208,15 @@ class Trainer:
 
             if (epoch + 1) % self.config.log_every == 0 or epoch == 0:
                 logger.info(
-                    "[%s] epoch %4d/%d | train=%.5f val=%.5f monitor=%.5f "
-                    "F_mae=%.2f%% lr=%.2e",
-                    phase.name, epoch + 1, phase.epochs, train_metrics["total"],
-                    val_metrics["total"], monitor_val, train_metrics["F_mae_pct"], current_lr,
+                    "[%s] epoch %4d/%d | train=%.5f val=%.5f monitor=%.5f " "F_mae=%.2f%% lr=%.2e",
+                    phase.name,
+                    epoch + 1,
+                    phase.epochs,
+                    train_metrics["total"],
+                    val_metrics["total"],
+                    monitor_val,
+                    train_metrics["F_mae_pct"],
+                    current_lr,
                 )
 
             if patience_counter >= self.config.early_stopping_patience:
@@ -203,7 +226,9 @@ class Trainer:
         dt_min = (time.time() - t0) / 60
         logger.info(
             "Phase '%s' finished in %.1f min | best monitor = %.6f",
-            phase.name, dt_min, best_tracker["monitor_val"],
+            phase.name,
+            dt_min,
+            best_tracker["monitor_val"],
         )
 
     def train(
@@ -217,10 +242,17 @@ class Trainer:
         and ``"best_monitor_val"`` (best value of the final phase's monitor
         metric).
         """
-        best_tracker: dict[str, Any] = {"monitor_val": float("inf"), "state": None, "monitor_key": None}
+        best_tracker: dict[str, Any] = {
+            "monitor_val": float("inf"),
+            "state": None,
+            "monitor_key": None,
+        }
 
         for phase in phases:
-            if best_tracker["monitor_key"] is not None and best_tracker["monitor_key"] != phase.monitor:
+            if (
+                best_tracker["monitor_key"] is not None
+                and best_tracker["monitor_key"] != phase.monitor
+            ):
                 # Monitor metric changed: the running best is no longer
                 # comparable to values from this phase, so start a fresh
                 # best-tracking context (matches the notebook's explicit

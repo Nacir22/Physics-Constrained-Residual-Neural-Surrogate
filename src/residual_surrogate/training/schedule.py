@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-import torch
 from torch import optim
 
 from residual_surrogate.models.surrogate import PhysicsConstrainedResidualSurrogate

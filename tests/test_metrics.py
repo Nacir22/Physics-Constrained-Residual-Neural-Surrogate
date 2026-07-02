@@ -61,9 +61,7 @@ def test_evaluate_by_stratum_covers_all_strata_and_matches_global_count():
 
     results = evaluate_by_stratum(B_pred, B_true, Fx_pred, Fy_pred, Fx_true, Fy_true, strata)
     assert set(results.keys()) == set(constants.STRATUM_NAMES)
-    counted = sum(
-        r["n"] for r in results.values()
-    )
+    counted = sum(r["n"] for r in results.values())
     assert counted == n
 
 

@@ -44,9 +44,7 @@ def test_gradients_flow_through_model():
     loss = out.y_pred_norm.pow(2).mean()
     loss.backward()
 
-    trainable_params = [
-        p for p in model.parameters() if p.requires_grad
-    ]
+    trainable_params = [p for p in model.parameters() if p.requires_grad]
     assert len(trainable_params) > 0
     assert any(p.grad is not None and torch.isfinite(p.grad).all() for p in trainable_params)
 

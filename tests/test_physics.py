@@ -53,8 +53,12 @@ def test_maxwell_stress_force_shapes_and_finiteness():
     B_left = torch.randn(5, constants.N_POLES) * 0.5
     B_right = torch.randn(5, constants.N_POLES) * 0.5
     Fx, Fy = maxwell_stress_force(
-        B_left, B_right, theta[0], theta[1],
-        Sp=constants.DEFAULT_PHYSICS_PARAMS["Sp"], mu0=constants.MU0,
+        B_left,
+        B_right,
+        theta[0],
+        theta[1],
+        Sp=constants.DEFAULT_PHYSICS_PARAMS["Sp"],
+        mu0=constants.MU0,
     )
     assert Fx.shape == (5,)
     assert Fy.shape == (5,)
