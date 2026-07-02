@@ -1,0 +1,69 @@
+# Training configuration for scripts/train.py.
+# Extends configs/default.yaml. Mirrors the 3-phase sequential training
+# procedure used in the original notebook (cell 14): phase 1 trains the
+# analytical residual + mean-induction level, phase 2 trains the intra-pole
+# gradient level with level 1 frozen, phase 3 jointly fine-tunes with the
+# force-correction term active.
+
+extends: default.yaml
+
+training:
+  batch_size: 128
+  batch_size_collocation: 256
+  device: auto
+
+  optimizer:
+    name: adam
+    betas: [0.9, 0.999]
+    eps: 1.0e-8
+    grad_clip_norm: 1.0
+
+  scheduler:
+    name: reduce_on_plateau
+    factor: 0.5
+    patience: 50
+    min_lr: 1.0e-6
+
+  early_stopping:
+    patience: 100
+
+  # Physics-constrained loss weights (training/losses.py::physics_constrained_loss).
+  # lambda1 (zero-gradient boundary condition) and lambda5 (force term, phase 3
+  # only) are the only terms active in the notebook's real training run;
+  # lambda2 (antisymmetry), lambda3 (saturation) and lambda4 (flux
+  # conservation) are implemented but left at 0.0 by default, matching the
+  # notebook (see notebooks/cleaned/notebook_audit.md, item 8).
+  loss_weights:
+    lambda1_grad_zero: 0.05
+    lambda2_antisym: 0.0
+    lambda3_saturation: 0.0
+    lambda4_flux: 0.0
+
+  # Sequential 3-phase schedule.
+  phases:
+    - name: phase1_induction
+      epochs: 800
+      learning_rate: 0.001
+      freeze_level1: false
+      freeze_level2: false
+      lambda5_force: 0.0
+      monitor: total
+    - name: phase2_gradient
+      epochs: 400
+      learning_rate: 0.001
+      freeze_level1: true
+      freeze_level2: false
+      lambda5_force: 0.0
+      monitor: total
+    - name: phase3_force_finetune
+      epochs: 800
+      learning_rate: 5.0e-5
+      freeze_level1: false
+      freeze_level2: false
+      lambda5_force: 0.5
+      monitor: data_B
+
+checkpoint:
+  output_path: results/checkpoints/best_model.pt
+  metrics_path: results/metrics/training_history.json
+  figures_path: results/figures

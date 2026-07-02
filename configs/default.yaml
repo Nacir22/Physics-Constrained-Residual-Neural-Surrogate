@@ -1,0 +1,101 @@
+# Default project-wide configuration.
+# training.yaml and evaluation.yaml extend/override specific sections of this
+# file for their respective scripts; scripts/*.py load this file first and
+# then merge the phase-specific file on top of it.
+
+project:
+  name: physics-constrained-residual-surrogate
+  seed: 42
+
+data:
+  raw_path: data/raw
+  processed_path: data/processed
+  # Total number of predicted targets: 24 signed half-pole flux densities
+  # (B1g, B1d, ..., B12g, B12d) + Fx + Fy.
+  target_count: 26
+  input_features: [Ix, Iy, xc, yc]
+  # Half-pole flux-density columns expected in the raw CSV files, in pole
+  # order 1..12, left("g")/right("d") per pole. Fx, Fy are read separately.
+  flux_columns:
+    - B1g
+    - B1d
+    - B2g
+    - B2d
+    - B3g
+    - B3d
+    - B4g
+    - B4d
+    - B5g
+    - B5d
+    - B6g
+    - B6d
+    - B7g
+    - B7d
+    - B8g
+    - B8d
+    - B9g
+    - B9d
+    - B10g
+    - B10d
+    - B11g
+    - B11d
+    - B12g
+    - B12d
+  force_columns: [Fx, Fy]
+  # Columns present in the raw CSVs that are neither inputs nor targets
+  # (phase currents used to derive Ix, Iy upstream of this dataset).
+  non_target_columns: [IA, IB, IC]
+  # TODO (see notebooks/cleaned/notebook_audit.md, item 1): the original
+  # notebook filtered rows by a near-zero displacement radius
+  # (r_norm = sqrt(xc^2 + yc^2) <= 0.2 mm) before any modeling. This is
+  # disabled by default because it is inconsistent with the reported
+  # dataset size and with xc/yc being model inputs. Set apply_r_filter to
+  # true and adjust r_filter_threshold_m only if this filtering is
+  # confirmed to be intentional.
+  apply_r_filter: false
+  r_filter_threshold_m: 0.2e-3
+  # Stratified 70/15/15 train/val/test split by saturation regime.
+  train_fraction: 0.70
+  val_fraction: 0.15
+  test_fraction: 0.15
+
+model:
+  n_inputs: 4
+  n_outputs: 26
+  # Generic fields kept for compatibility with simplified/future variants
+  # of the architecture; the concrete 3-level residual surrogate below uses
+  # explicit per-block hidden sizes matching the original notebook.
+  hidden_dim: 128
+  activation: silu
+  # Mean-induction residual network (level 1): 4 -> 48 -> 48 -> 24 -> 12
+  level1_hidden: [48, 48, 24]
+  # Intra-pole gradient network (level 2): (4+12) -> 32 -> 24 -> 12
+  level2_hidden: [32, 24]
+  # Force-correction network (level 3): (4+12) -> 32 -> 16 -> 2
+  level3_hidden: [32, 16]
+
+# Physical parameters of the "G*" C-Core hybrid bearing prototype used by
+# the differentiable analytical magnetic-circuit layer. See constants.py.
+physics:
+  g0: 0.5e-3        # m, nominal air gap
+  Nk: 543.7         # turns per coil
+  l_ef: 0.0595      # m, effective pole length
+  Sp: 14e-4         # m^2, pole cross-section
+  Phi0: 12e-4       # Wb, nominal PM flux
+  Rp: 1.6013e+06    # H^-1, PM reluctance
+  Rs: 8.7314e+05    # H^-1, secondary air-gap reluctance
+  Fp: 4.1969e+03    # A, PM magnetomotive force
+  cp: 1.09          # PM leakage coefficient
+  ce: 1.025         # electromagnet leakage coefficient
+  Bsat: 1.4         # T, saturation induction
+
+training:
+  batch_size: 128
+  learning_rate: 0.001
+  epochs: 1000
+  device: auto
+
+evaluation:
+  test_size: 1235
+  compute_force_error: true
+  compute_induction_error: true

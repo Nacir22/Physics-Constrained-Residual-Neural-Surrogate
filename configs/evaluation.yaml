@@ -1,0 +1,41 @@
+# Evaluation and cross-validation configuration for scripts/evaluate.py and
+# scripts/cross_validate.py. Extends configs/default.yaml.
+
+extends: default.yaml
+
+evaluation:
+  # Independent test-set size, as reported for this project (see README).
+  test_size: 1235
+  compute_force_error: true
+  compute_induction_error: true
+  compare_to_analytical: true
+  compute_per_stratum: true
+  compute_worst_case: true
+  worst_case_top_k: 20
+  worst_case_percentiles: [50, 75, 90, 95, 99, 99.9]
+  metrics_output_path: results/metrics/evaluation_report.json
+  figures_path: results/figures
+
+# Saturation strata used throughout evaluation, defined from
+# max(|B|) relative to Bsat (see constants.py::classify_saturation_stratum).
+strata:
+  bsat: 1.4
+  near_saturation_lower: 0.95
+  near_saturation_upper: 1.05
+
+cross_validation:
+  # Repeated stratified K-fold as used in the notebook (cell 53).
+  n_splits: 5
+  n_repeats: 3
+  # Per-fold 3 micro-phase schedule (A: induction free, B: level1 frozen,
+  # C: joint force fine-tune), matching scripts/train.py phases.
+  phase_a_epochs: 800
+  phase_b_epochs: 400
+  phase_c_epochs: 800
+  patience: 100
+  learning_rate_ab: 0.001
+  learning_rate_c: 5.0e-5
+  lambda5_force_c: 0.5
+  batch_size: 128
+  metrics_output_path: results/metrics/cross_validation_report.json
+  figures_path: results/figures
